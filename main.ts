@@ -51,6 +51,34 @@ try {
   process.exitCode = 1;
 }
 
+// ---- Tumbleworks: hand-in summary ----
+// Tumbleworks is the physics sandbox this entry hands in: game/ holds its
+// static files, screenshots/ its four renders, and dossier.json the summary
+// the judge reads. Once the dossier is written, count what went out and
+// print one line about it, so a local run shows the hand-in is whole.
+
+function tumbleworksSummary(outDir: string): string {
+  const gameRoot = join(outDir, 'game');
+  const shotRoot = join(outDir, 'screenshots');
+  let gameCount = 0;
+  const pending = [gameRoot];
+  while (pending.length > 0) {
+    const current = pending.pop()!;
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const child = join(current, entry.name);
+      if (entry.isDirectory()) pending.push(child);
+      else if (entry.isFile()) gameCount += 1;
+    }
+  }
+  const shotNames = existsSync(shotRoot)
+    ? readdirSync(shotRoot).filter((name) => !name.startsWith('.')).sort()
+    : [];
+  const dossierSize = lstatSync(join(outDir, 'dossier.json')).size;
+  return `tumbleworks: handed in ${gameCount} game files, ${shotNames.length} screenshots (${shotNames.join(', ')}) and dossier.json (${dossierSize} bytes)`;
+}
+
+if (existsSync(join(out, 'dossier.json'))) console.log(tumbleworksSummary(out));
+
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
 
 /**
